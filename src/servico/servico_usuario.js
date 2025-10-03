@@ -5,8 +5,8 @@ export async function RetornarUsuario() {
   const conexao = await pool.getConnection();
 
   const resposta = await conexao.query("SELECT nome, email FROM usuarios");
-  conexao.release();
   const usuarios = resposta[0];
+  conexao.release();
   return usuarios;
 }
 
