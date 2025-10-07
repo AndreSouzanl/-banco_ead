@@ -12,6 +12,12 @@ import {
 import { validaUsuario } from "../src/validacao/valida_usuario.js";
 import { validaTipoUsuario } from "../src/validacao/valida_tipo_usuario.js";
 
+import {
+  RetornarCategorias,
+  cadastrarCategoria,
+} from "../src/servico/servico_categoria.js";
+import { validaCategoria } from "../src/validacao/valida_categoria.js";
+
 const app = express();
 app.use(express.json());
 app.use(cors());
@@ -65,6 +71,34 @@ app.post("/tipos", async (req, res) => {
       .json({ mensagem: "Tipo de usuário cadastrado com sucesso!" });
   } catch (erro) {
     res.status(500).json({ mensagem: "Erro ao cadastrar tipo de usuário" });
+  }
+});
+
+app.get("/categorias", async (req, res) => {
+  try {
+    const resposta = await RetornarCategorias();
+    res.json(resposta);
+  } catch (erro) {
+    console.error("Erro ao buscar categoria:", erro); // log no servidor
+    res.status(500).json({ mensagem: "Erro interno do servidor" });
+  }
+});
+
+app.post("/categoria", async (req, res) => {
+   
+  const { descricao } = req.body;
+
+  const validacao = validaCategoria(descricao);
+
+  if (!validacao.status) {
+    return res.status(400).json({ mensagem: validacao.mensagem });
+  }
+
+  try {
+    await cadastrarCategoria(descricao);
+    res.status(204).json({ mensagem: "Categoria cadastrada com sucesso!" });
+  } catch (erro) {
+    res.status(500).json({ mensagem: "Erro ao cadastrar a descricao" });
   }
 });
 
