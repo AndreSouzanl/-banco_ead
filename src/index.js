@@ -18,6 +18,12 @@ import {
 } from "../src/servico/servico_categoria.js";
 import { validaCategoria } from "../src/validacao/valida_categoria.js";
 
+import {
+  RetornarVideos,
+  cadastrarVideo,
+} from "../src/servico/servico_video.js";
+import { validarVideo } from "../src/validacao/valida_video.js";
+
 const app = express();
 app.use(express.json());
 app.use(cors());
@@ -85,7 +91,6 @@ app.get("/categorias", async (req, res) => {
 });
 
 app.post("/categoria", async (req, res) => {
-   
   const { descricao } = req.body;
 
   const validacao = validaCategoria(descricao);
@@ -99,6 +104,32 @@ app.post("/categoria", async (req, res) => {
     res.status(204).json({ mensagem: "Categoria cadastrada com sucesso!" });
   } catch (erro) {
     res.status(500).json({ mensagem: "Erro ao cadastrar a descricao" });
+  }
+});
+
+app.get("/videos", async (req, res) => {
+  try {
+    const resposta = await RetornarVideos();
+    res.json(resposta);
+  } catch (erro) {
+    console.error("Erro ao buscar videos:", erro);
+    res.status(500).json({ mensagem: "Erro interno do servidor" });
+  }
+});
+
+app.post("/videos", async (req, res) => {
+  const { descricao, url, id_categoria } = req.body;
+   
+  const validacao = validarVideo({descricao, url, id_categoria});
+  if (!validacao.status) {
+    return res.status(400).json({ mensagem: validacao.mensagem });
+  }
+    try{
+      await cadastrarVideo(descricao, url, id_categoria);
+      res.status(204).json({ mensagem: "Video cadastrado com sucesso!" });
+    }catch (erro) {
+    res.status(500).json({ mensagem: "Erro ao cadastrar a descricao" });
+  
   }
 });
 
