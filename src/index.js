@@ -23,6 +23,7 @@ import {
   cadastrarVideo,
 } from "../src/servico/servico_video.js";
 import { validarVideo } from "../src/validacao/valida_video.js";
+import { ValidaDadosAutenticacao } from "../src/validacao/valida_autenticacao.js";
 
 const app = express();
 app.use(express.json());
@@ -119,18 +120,31 @@ app.get("/videos", async (req, res) => {
 
 app.post("/videos", async (req, res) => {
   const { descricao, url, id_categoria } = req.body;
-   
-  const validacao = validarVideo({descricao, url, id_categoria});
+
+  const validacao = validarVideo({ descricao, url, id_categoria });
   if (!validacao.status) {
     return res.status(400).json({ mensagem: validacao.mensagem });
   }
-    try{
-      await cadastrarVideo(descricao, url, id_categoria);
-      res.status(204).json({ mensagem: "Video cadastrado com sucesso!" });
-    }catch (erro) {
+  try {
+    await cadastrarVideo(descricao, url, id_categoria);
+    res.status(204).json({ mensagem: "Video cadastrado com sucesso!" });
+  } catch (erro) {
     res.status(500).json({ mensagem: "Erro ao cadastrar a descricao" });
-  
   }
+});
+
+app.post("/login", async (req, res) => {
+  const { email, senha } = req.body;
+  const validacao = await ValidaDadosAutenticacao(email, senha);
+
+  if (!validacao.status) {
+    return res.status(401).json(validacao);
+  }
+
+  res.json({
+    mensagem: "Login realizado com sucesso!",
+    usuario: validacao.usuario,
+  });
 });
 
 app.listen(9000, () => {
