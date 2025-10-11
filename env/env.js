@@ -1,1 +1,0 @@
-export const JWT_SECRET = "b91a2e9b3f04e34e21fdb8a04a4e681e7b4e2e94d67fef78f61c7c0a4eae4b7fa9a9b2f6e7f8d8c4a1b2c3d4e5f6a7b8";
