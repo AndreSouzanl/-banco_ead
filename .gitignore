@@ -1,5 +1,6 @@
 # Dependências
 node_modules/
 
-env
+# Ignora toda a pasta env
+env/
 
