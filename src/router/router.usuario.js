@@ -17,12 +17,12 @@ router.get("/", async (req, res) => {
 });
 
 router.post("/", async (req, res) => {
-  const { nome, email, senha } = req.body;
+  const { nome, email, senha, tipo } = req.body;
 
   const usuarioValido = validaUsuario(nome, email, senha);
 
   if (usuarioValido.status) {
-    await cadastrarUsuario(nome, email, senha);
+    await cadastrarUsuario(nome, email, senha, tipo);
     res.status(204).end();
   } else {
     res.status(400).json({ mensagem: usuarioValido.mensagem });

@@ -3,7 +3,7 @@ import pool from "../conexao/conexao.js";
 export async function RetornaTipoUsuario() {
   const conexao = await pool.getConnection();
   const resposta = await conexao.query(
-    "SELECT tipo, id_usuario FROM tipo_usuario"
+    "SELECT DISTINCT tipo FROM tipo_usuario"
   );
   const tipoUsuario = resposta[0];
   conexao.release();
